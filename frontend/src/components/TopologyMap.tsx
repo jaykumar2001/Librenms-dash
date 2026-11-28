@@ -1138,8 +1138,14 @@ export function TopologyMap({ data, sse }: Props) {
             );
           })}
 
-          {/* Overlay links */}
-          {visibleLinks.map((link) => {
+          {/* Overlay links — sorted by intensity ascending so brighter (busier) links paint last and win occlusion */}
+          {[...visibleLinks]
+            .sort((a, b) => {
+              const keyA = `ol-${a.overlayType}-${a.source.hostname}-${a.target.hostname}`;
+              const keyB = `ol-${b.overlayType}-${b.source.hostname}-${b.target.hostname}`;
+              return (overlayTrafficMap.get(keyA)?.intensity ?? 0) - (overlayTrafficMap.get(keyB)?.intensity ?? 0);
+            })
+            .map((link) => {
             const key = `ol-${link.overlayType}-${link.source.hostname}-${link.target.hostname}`;
             const linked = highlightedId === link.source.hostname || highlightedId === link.target.hostname;
             const srcDev = deviceMap.get(link.source.hostname);
